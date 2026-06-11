@@ -1,0 +1,72 @@
+Напиши unit-тесты на Go для функции calculateBMI сервиса расчёта индекса массы тела.
+
+**ЦЕЛЬ И СЦЕНАРИЙ:**
+
+Функция calculateBMI вычисляет индекс массы тела (BMI) и классифицирует его по категориям. Нужны тесты для корректных расчётов, всех категорий и обработки ошибок валидации входных параметров.
+
+**КОНТЕКСТ И ОГРАНИЧЕНИЯ:**
+
+Сигнатура: `func calculateBMI(weight, height float64) (bmi float64, category string, err error)`
+
+Параметры:
+- weight (float64): вес в килограммах
+- height (float64): рост в метрах
+
+Возвращает: (bmi float64, category string, err error) — округлённый BMI, категорию и ошибку
+
+Правила валидации (в порядке проверки):
+- weight должен быть > 0, иначе ошибка "weight must be greater than 0"
+- weight должен быть < 1000, иначе ошибка "weight must be less than 1000"
+- height должен быть > 0, иначе ошибка "height must be greater than 0"
+- height должен быть < 3, иначе ошибка "height must be less than 3"
+
+Формула: BMI = weight / (height * height), результат округляется до 1 знака после запятой
+
+Категории (в порядке проверки):
+- BMI < 18.5 → "underweight"
+- 18.5 <= BMI < 25 → "normal"
+- 25 <= BMI < 30 → "overweight"
+- BMI >= 30 → "obese"
+
+Примеры:
+- Success: weight=70, height=1.75 → 22.9, "normal", nil
+- Success: weight=50, height=1.80 → 15.4, "underweight", nil
+- Success: weight=85, height=1.75 → 27.8, "overweight", nil
+- Success: weight=100, height=1.75 → 32.7, "obese", nil
+- Error: weight=0, height=1.75 → 0, "", ошибка "weight must be greater than 0"
+- Error: weight=1000, height=1.75 → 0, "", ошибка "weight must be less than 1000"
+- Error: weight=70, height=0 → 0, "", ошибка "height must be greater than 0"
+- Error: weight=70, height=3 → 0, "", ошибка "height must be less than 3"
+
+**СТИЛЬ И ТРЕБОВАНИЯ:**
+
+Язык: Go, встроенный пакет testing
+
+Структура: table-driven тесты с использованием t.Run для именованных подтестов
+
+Паттерн: Arrange-Act-Assert
+
+Проверяй: возвращаемое значение BMI (с допуском 0.05 из-за особенностей float64), категорию (точное совпадение), наличие/отсутствие ошибки
+
+Дополнительно: используй math.Abs для сравнения float64 значений
+
+**КРИТЕРИИ ГОТОВНОСТИ:**
+
+1. Happy path: нормальный вес и рост → категория "normal"
+2. Happy path: низкий вес → категория "underweight"
+3. Happy path: избыточный вес → категория "overweight"
+4. Happy path: ожирение → категория "obese"
+5. Edge case: BMI ровно 18.5 → категория "normal"
+6. Edge case: BMI ровно 25.0 → категория "overweight"
+7. Edge case: BMI ровно 30.0 → категория "obese"
+8. ErrInvalidWeight: вес равен 0
+9. ErrInvalidWeight: вес отрицательный
+10. ErrInvalidWeight: вес равен 1000
+11. ErrInvalidWeight: вес больше 1000
+12. ErrInvalidHeight: рост равен 0
+13. ErrInvalidHeight: рост отрицательный
+14. ErrInvalidHeight: рост равен 3
+15. ErrInvalidHeight: рост больше 3
+16. Edge case: минимальный валидный вес (0.1 кг)
+17. Edge case: максимальный валидный рост (2.99 м)
+18. Округление: BMI с множеством знаков после запятой корректно округляется до 1 знака
